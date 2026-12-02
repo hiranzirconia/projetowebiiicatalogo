@@ -1,16 +1,36 @@
-import mongoose, { mongo } from "mongoose";
+import { getDatabase } from "./config/database.js";
 
-const FavoritoSchema = new mongoose.Schema({
-  userId: {type: String, required: true},
-  musicaId: {type: String, required: true},
-  titulo: {type: String, required: true},
-  artista: {type: String, required: true},
-  album: {type: String, default: ""},
-  capa: {type: String, default: ""},
-  criadoEm: {type: Date, default: Date.now}
-});
+const COLUNAS = "id, userId, musicaId, titulo, artista, album, capa, criadoEm";
 
-// Impede que a mesma música seja favoritada duas vezes pelo mesmo usuário.
-FavoritoSchema.index({ userId: 1, musicaId: 1 }, { unique: true });
+function toFavorito(row) {
+    return row ? { ...row } : null;
+}
 
-export default mongoose.model("Favorito", FavoritoSchema);
+export function criarFavorito({ userId, musicaId, titulo, artista, album = "", capa = "" }) {
+    const db = getDatabase();
+    const idMusica = String(musicaId);
+
+    db.prepare(
+        `INSERT OR IGNORE INTO favoritos (userId, musicaId, titulo, artista, album, capa)
+         VALUES (?, ?, ?, ?, ?, ?)`
+    ).run(String(userId), idMusica, titulo, artista, album, capa);
+
+    const row = db
+        .prepare(`SELECT ${COLUNAS} FROM favoritos WHERE userId = ? AND musicaId = ?`)
+        .get(String(userId), idMusica);
+
+    return toFavorito(row);
+}
+
+export function listarFavoritos(userId) {
+    const db = getDatabase();
+
+    return db
+        .prepare(
+            `SELECT ${COLUNAS} FROM favoritos
+             WHERE userId = ?
+             ORDER BY criadoEm DESC, id DESC`
+        )
+        .all(String(userId))
+        .map(toFavorito);
+}

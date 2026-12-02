@@ -63,7 +63,7 @@ Todas as chamadas `fetch` passam por um único wrapper (`api()`) que adiciona **
 - O `userId` **não** é enviado pelo frontend. O backend usa o usuário da sessão (`req.user.id`).
 - `GET /favoritos` e `POST /favoritos` respondem `401` quando não há login.
 - A mesma música não é salva duas vezes pelo mesmo usuário (índice único `userId + musicaId`).
-- Favoritos antigos gravados sem `userId` não aparecem para nenhum usuário. Se existirem, podem ser removidos do MongoDB.
+- Favoritos antigos gravados sem `userId` não aparecem para nenhum usuário. Se existirem, podem ser removidos do banco SQLite (`data/app.sqlite`).
 
 ## Mudanças feitas no backend
 
@@ -72,6 +72,7 @@ Para o fluxo completo funcionar, foram feitos ajustes pequenos e localizados:
 - `server.js`: `app.use(express.static("frontend"))` para servir esta pasta.
 - `server.js`: rotas de favoritos passam por `requireAuth` e chamam funções novas no **final do arquivo** (`criarFavorito`, `listarFavoritos`, `fazerLogout`).
 - `server.js`: `/api/logout` agora destrói a sessão e limpa o cookie.
-- `favoritos.js`: campos `album` e `capa` adicionados ao schema e índice único por `userId + musicaId`.
+- `config/database.js`: conexão com MongoDB trocada por SQLite local (`data/app.sqlite`, configurável via `SQLITE_PATH`).
+- `favoritos.js`: funções `criarFavorito` e `listarFavoritos` sobre a tabela `favoritos`, com `album` e `capa` e unicidade por `userId + musicaId`.
 
 Login com Google, sessão, busca no iTunes, `/api/status` e `/api/profile` continuam com a mesma lógica.

@@ -256,7 +256,7 @@
             }
           },
           "500": {
-            "description": "Erro ao salvar no MongoDB",
+            "description": "Erro ao salvar no banco de dados",
             "content": {
               "application/json": {
                 "schema": {
